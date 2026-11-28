@@ -45,8 +45,14 @@ class AuthTest extends TestCase{
     }
 
     public function test_acting_as_raccourci(){
-        
+      Sanctum::actingAs(User::Factory()->create());
+      $this->getJson('/api/me')->assertOk();   
     }
 
-    
+    public function test_logout(){
+        $user = User::factory()->create();
+        $token = $user->createToken('auth')->plainTextToken;
+
+        $this->withHeader('Authorization', "Bearer $token")->postJson('/api/logout')->assertOk();
+    }
 }

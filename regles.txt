@@ -1,0 +1,69 @@
+S’inscrire
+
+1. L’organisateur d’un événement ne peut pas s’inscrire à son propre événement.
+2. Un utilisateur ne peut pas être inscrit deux fois au même événement en même temps. Après une désinscription, il peut se réinscrire.
+3. On ne peut pas s’inscrire si l’événement est complet, c’est-à-dire si le nombre d’inscrits est égal au nombre de places.
+4. On ne peut s’inscrire que pendant la période d’inscription (entre le début et la fin des inscriptions).
+
+Se désinscrire
+5. Seul un utilisateur inscrit peut se désinscrire.
+6. On peut se désinscrire à tout moment.
+Créer un événement
+7. L’organisateur est automatiquement l’utilisateur connecté, il ne le choisit pas.
+8. Les dates doivent être cohérentes : le début des inscriptions précède leur fin, les inscriptions se terminent au plus tard au début de l’événement, et la fin de l’événement suit son début.
+9. Le nombre de places est d’au moins 1.
+Modifier un événement
+10. Seul l’organisateur peut modifier son événement.
+11. On ne peut pas réduire le nombre de places en dessous du nombre d’inscrits.
+12. Les dates modifiées doivent respecter la règle 8.
+Supprimer un événement
+13. Seul l’organisateur peut supprimer son événement.
+14. un utilisateur qui a créé des événements ne peut pas être supprimé.
+15. une catégorie qui a des événements ne peut pas être supprimée.
+
+
+## Schéma de la base de données
+
+**users**
+- id
+- nom
+- prénom
+- email (unique)
+- password
+- timestamps
+
+**categories**
+- id
+- nom (unique)
+- timestamps
+
+**events**
+- id
+- nom
+- description
+- lieu
+- début de l'événement
+- fin de l'événement
+- début des inscriptions
+- fin des inscriptions
+- nombre de places
+- organizer_id → users
+- category_id → categories (obligatoire)
+- timestamps
+
+**registrations**
+- id
+- user_id → users
+- event_id → events
+- timestamps
+- **unique (user_id, event_id)**
+
+## Les relations
+- Un utilisateur **organise** plusieurs événements (`events.organizer_id`).
+- Un événement appartient à **exactement une** catégorie, et une catégorie a plusieurs événements.
+- Un utilisateur **participe** à plusieurs événements et un événement a plusieurs participants, via la table pivot `registrations`.
+
+
+- On peut pas supprimer une categorie qui contient des évènements
+- Si un utilisateur est supprimé, ces évenements créé et les évenements à laquelles il s'est inscrit sont maintenues
+- Si on supprime un évenement, ces inscriptions sont supprimées

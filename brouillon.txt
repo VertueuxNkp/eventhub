@@ -1,0 +1,37 @@
+Tes modèles sont maintenant corrects. Les casts convertissent bien les quatre dates, les relations ont des noms clairs, et les deux côtés du plusieurs-à-plusieurs utilisent la même table pivot avec `withTimestamps`. Deux détails mineurs : `Use HasFactory;` s'écrit en minuscules (`use`), et tu mélanges français (`evenementsOrganises`) et anglais (`organizer`, `participants`, `events`). Ce n'est pas bloquant, mais choisis une langue pour les noms de relations avant d'écrire les contrôleurs.
+
+## Prochaine partie : factories, seeder, vérifications
+
+**1. Factory de `User`**
+- Celle que Laravel a générée utilise encore `name`. Adapte-la à tes colonnes `nom` et `prenom`.
+- L'email reste unique, le mot de passe peut être le même pour tous (pratique pour tester l'authentification plus tard).
+
+**2. Factory de `Categorie`**
+- Le nom est unique, donc utilise un générateur de valeurs uniques ou une liste de noms fixes (Conférence, Formation, Meetup, Atelier…). Une liste fixe est plus réaliste.
+
+**3. Factory d'`Event`**
+- Les dates doivent suivre l'ordre de la règle 8 : début des inscriptions, fin des inscriptions, début de l'événement, fin de l'événement. Pars d'une date de base et ajoute des écarts.
+- L'organisateur et la catégorie peuvent être créés par leurs propres factories.
+- Le nombre de places doit être au moins 1, et assez petit pour tester le cas « complet ».
+
+**4. `DatabaseSeeder`**
+- Le seeder par défaut crée un utilisateur avec `name` : corrige-le ou remplace-le.
+- Ordre : catégories, utilisateurs, événements, puis inscriptions.
+- Pour les inscriptions, utilise la relation `participants` (méthode d'attachement). Pour chaque événement, choisis des utilisateurs au hasard en **excluant l'organisateur**, sans doublons, et sans dépasser `nombre_place`.
+- Prévois volontairement au moins un événement complet et un événement sans inscrit, pour tester les cas limites.
+
+**5. Lancement**
+- Relance la base avec `migrate:fresh` et l'option qui exécute les seeders. Vérifie les données dans phpMyAdmin.
+
+**6. Vérifications Tinker**
+Avec tes nouveaux noms de relations :
+1. Un événement avec son organisateur, sa catégorie et ses participants.
+2. Un utilisateur avec ses événements organisés, puis ses événements inscrits.
+3. Ajouter deux fois le même participant au même événement : la base doit refuser.
+4. Supprimer une catégorie qui a des événements : refus.
+5. Supprimer un utilisateur qui a créé des événements : refus.
+6. Supprimer un événement qui a des participants : l'événement et ses inscriptions disparaissent.
+7. Vérifier que les dates sortent bien comme des dates (tu peux les comparer entre elles).
+
+## À m'envoyer
+Tes trois factories (`User`, `Categorie`, `Event`), ton `DatabaseSeeder`, et le résultat de chacune des sept vérifications. Une fois validé, tu passes à l'**étape 4 : l'authentification avec Sanctum**.

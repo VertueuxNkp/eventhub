@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function register(RegisterRequest $request){
+    public function register(RegisterRequest $request) : JsonResponse{
         $donnees = $request->validated();
 
         $user = User::create($donnees);

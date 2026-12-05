@@ -8,6 +8,8 @@ use Tests\TestCase;
 
 class AuthTest extends TestCase{
     use RefreshDatabase;
+
+   
     public function test_login_retourne_user_et_token():void{
         $user = User::factory()->create([
             'password' => bcrypt('password123'),

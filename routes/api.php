@@ -2,7 +2,8 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EventController;
-use App\Http\Controllers\CategorieController;
+use App\Http\Controllers\Api\CategorieController;
+use App\Http\Controllers\Api\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -16,4 +17,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/categorie', [CategorieController::class, 'store']);
     Route::put('/categorie/{id}', [CategorieController::class, 'update']);
     Route::delete('/categorie/{id}', [CategorieController::class, 'destroy']);   
+    Route::resource('event', EventController::class);
+    Route::post('/event/{event}/registration', [RegistrationController::class, 'store']);
 });

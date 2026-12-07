@@ -31,6 +31,7 @@ class StoreEventRequest extends FormRequest
             'debut_evenement' => ['required', 'date', 'after_or_equal:fin_inscription'],
             'fin_evenement' => ['required', 'date', 'after:debut_evenement'],
             'nombre_place' => ['required', 'integer', 'min:1'],
+            'organizer_id' => ['required', 'integer', 'exists:users,id'],
             'categorie_id' => ['required', 'integer', 'exists:categories,id']
         ];
     }

@@ -52,4 +52,21 @@ class RegistrationController extends Controller
             'message' => 'Inscription enregistrée.',
         ], 201);
     }
+
+    public function destroy(Request $request, Event $event)
+    {
+        $user = $request->user();
+
+        // Vérifie que l'utilisateur est bien inscrit à cet événement
+        if (!$event->participants()->where('user_id', $user->id)->exists()) {
+            return response()->json([
+                'message' => 'Vous n\'êtes pas inscrit à cet événement.'
+            ], 409); // ou 404 selon ta préférence
+        }
+
+        // Supprime l'inscription
+        $event->participants()->detach($user->id);
+
+        return response()->noContent(); // 204
+    }
 }

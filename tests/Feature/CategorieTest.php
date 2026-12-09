@@ -152,7 +152,7 @@ test('un utilisateur admin peut supprimer une catégorie', function(){
 
     $token = $user->createToken('test')->plainTextToken;
 
-    $this->withToken($token)->deleteJson('/api/categorie/'.$categorie->id)->assertOk();
+    $this->withToken($token)->deleteJson('/api/categorie/'.$categorie->id)->assertNoContent();
 
     $this->assertDatabaseMissing('categories', ['nom'=>$categorie->nom]);
     

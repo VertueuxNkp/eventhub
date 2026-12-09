@@ -9,6 +9,7 @@ use App\Http\Resources\EventResource;
 use App\Models\Event;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 
 class EventController extends Controller
 {
@@ -17,12 +18,10 @@ class EventController extends Controller
         return EventResource::collection($events);
     }
 
-    public function show($id) : JsonResponse{
-        $event = Event::findOrFail($id);
+    public function show(Event $event) : EventResource{
+        $event->load(['organizer', 'categorie'])->loadCount('participants');
 
-        return response()->json([
-            'event' => $event
-        ], 200);
+        return new EventResource($event);
     }
 
     public function store(StoreEventRequest $request) : EventResource{
@@ -33,16 +32,18 @@ class EventController extends Controller
         return (new EventResource($event));
     }
 
-    public function update(UpdateEventRequest $request, $id) : JsonResponse {
-        $event = Event::findOrFail($id);
+    public function update(UpdateEventRequest $request, Event $event) : JsonResponse {
+        
+        Gate::authorize('update', $event);
 
         $event->update($request->validated());
 
         return response()->json([], 200);
     }
 
-    public function destroy($id){
-        $event = Event::findOrFail($id);
+    public function destroy(Event $event){
+
+        Gate::authorize('update', $event);
 
         $event->delete();
     }

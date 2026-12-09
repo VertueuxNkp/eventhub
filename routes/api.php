@@ -17,6 +17,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/categorie', [CategorieController::class, 'store']);
     Route::put('/categorie/{id}', [CategorieController::class, 'update']);
     Route::delete('/categorie/{id}', [CategorieController::class, 'destroy']);   
-    Route::resource('event', EventController::class);
+    Route::apiResource('event', EventController::class);
     Route::post('/event/{event}/registration', [RegistrationController::class, 'store']);
+    Route::delete('/event/{event}/registration', [RegistrationController::class, 'destroy']);
 });

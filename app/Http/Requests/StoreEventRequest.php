@@ -35,4 +35,9 @@ class StoreEventRequest extends FormRequest
             'categorie_id' => ['required', 'integer', 'exists:categories,id']
         ];
     }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['organizer_id' => $this->user()->id]);
+    }
 }

@@ -24,6 +24,13 @@ class EventResource extends JsonResource
             'debut_inscription' => $this->debut_inscription, 
             'fin_inscription' => $this->fin_inscription, 
             'nombre_place' => $this->nombre_place,
+            'categorie_id' => $this->categorie_id,
+            'categorie' => $this->whenLoaded('categorie', fn () => [
+                'id' => $this->categorie->id,
+                'nom' => $this->categorie->nom,
+            ]),
+            'organizer' => new UserResource($this->whenLoaded('organizer')),
+            'participants_count' => $this->whenCounted('participants'),
         ];
     }
 }

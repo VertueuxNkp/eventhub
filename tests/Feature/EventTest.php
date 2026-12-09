@@ -20,10 +20,10 @@ test('un utilisateur connecté peut créer un évènement', function() {
         'nom' => 'WeloEyaa',
         'description' => 'Evenement réunissant des dizaines d\'artistes internationaux pour des prestations devant un public',
         'lieu' => 'Cotonou', 
-        'debut_evenement' => '2026-12-20 05:05:05',
-        'fin_evenement' => '2026-12-21 05:05:05',
-        'debut_inscription' => '2026-12-15 05:05:05',
-        'fin_inscription' => '2026-12-20 05:05:05',
+        'debut_evenement' => now()->addDays(15),
+        'fin_evenement' => now()->addDays(20),
+        'debut_inscription' => now()->addDays(5),
+        'fin_inscription' => now()->addDays(10),
         'nombre_place' => 5000,
         'organizer_id' => $user->id,
         'categorie_id' => $categorie->id
@@ -35,10 +35,6 @@ test('un utilisateur connecté peut créer un évènement', function() {
         'nom' => 'WeloEyaa',
         'description' => 'Evenement réunissant des dizaines d\'artistes internationaux pour des prestations devant un public',
         'lieu' => 'Cotonou', 
-        'debut_evenement' => '2026-12-20 05:05:05',
-        'fin_evenement' => '2026-12-21 05:05:05',
-        'debut_inscription' => '2026-12-15 05:05:05',
-        'fin_inscription' => '2026-12-20 05:05:05',
         'nombre_place' => 5000,
         'organizer_id' => $user->id,
         'categorie_id' => $categorie->id
@@ -53,10 +49,10 @@ test('un utilisateur non connecté ne peut pas créer un évènement', function(
         'nom' => 'WeloEyaa',
         'description' => 'Evenement réunissant des dizaines d\'artistes internationaux pour des prestations devant un public',
         'lieu' => 'Cotonou', 
-        'debut_evenement' => '2026-12-20',
-        'fin_evenement' => '2026-12-21',
-        'debut_inscription' => '2026-12-15 05:05:05',
-        'fin_inscription' => '2026-12-20',
+        'debut_evenement' => now()->addDays(15),
+        'fin_evenement' => now()->addDays(20),
+        'debut_inscription' => now()->addDays(5),
+        'fin_inscription' => now()->addDays(10),
         'nombre_place' => 5000,
         'categorie_id' => $categorie->id
     ]);
@@ -66,18 +62,51 @@ test('un utilisateur non connecté ne peut pas créer un évènement', function(
     $this->assertDatabaseCount('events', 0);
 });
 
-test('un utilisateur peut s\'inscrire à un évènement', function() {
-    $participant = User::factory()->create();
-    $event = Event::factory()->create([
-        'nombre_place' => 10
-    ]); 
+test('inscription refusée si les inscriptions sont fermées', function () {
+    $user = User::factory()->create();
+    $event = Event::factory()->inscriptionsFermees()->create();
 
-    
-    $response = $this->actingAs($participant)->postJson('/api/event/'.$event->id.'/registration', [
-        'user_id' => $participant->id,
-        'event_id' => $event->id
+    $this->actingAs($user)->postJson("/api/event/{$event->id}/registration")->assertStatus(409);
+
+    expect($event->participants()->count())->toBe(0);
+});
+
+test('inscription refusée si l\'événement est complet', function () {
+    $event = Event::factory()->inscriptionsOuvertes()->create(['nombre_place' => 2]);
+    $event->participants()->attach(User::factory()->count(2)->create());
+
+    $this->actingAs(User::factory()->create())
+        ->postJson("/api/event/{$event->id}/registration")->assertStatus(409);
+});
+
+test('l\'organisateur ne peut pas s\'inscrire', function () {
+    $organisateur = User::factory()->create();
+    $event = Event::factory()->inscriptionsOuvertes()->for($organisateur, 'organizer')->create();
+
+    $this->actingAs($organisateur)
+        ->postJson("/api/event/{$event->id}/registration")->assertForbidden();
+});
+
+test('un utilisateur inscrit peut se désinscrire', function () {
+    $user = User::factory()->create();
+    $event = Event::factory()->inscriptionsOuvertes()->create();
+    $event->participants()->attach($user);
+
+    $this->actingAs($user, 'sanctum')
+        ->deleteJson("/api/event/{$event->id}/registration")
+        ->assertNoContent();
+
+    $this->assertDatabaseMissing('registrations', [
+        'user_id' => $user->id,
+        'event_id' => $event->id,
     ]);
+});
 
-    $response->assertCreated();
+test('un utilisateur non inscrit ne peut pas se désinscrire', function () {
+    $user = User::factory()->create();
+    $event = Event::factory()->inscriptionsOuvertes()->create();
 
+    $this->actingAs($user, 'sanctum')
+        ->deleteJson("/api/event/{$event->id}/registration")
+        ->assertStatus(409);
 });

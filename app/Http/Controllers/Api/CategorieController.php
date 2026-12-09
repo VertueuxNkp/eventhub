@@ -21,7 +21,7 @@ class CategorieController extends Controller
         Gate::authorize('store', Categorie::class);
 
         $categorie = Categorie::create($request->validate([
-            'nom' => ['required', 'string', 'unique:categories,nom'],
+            'nom' => ['required', 'string', 'unique:categories,nom', 'max:255'],
         ]));
 
         return response()->json($categorie, 201);
@@ -34,7 +34,7 @@ class CategorieController extends Controller
         $categorie = Categorie::findOrFail($id);
 
         $categorie->update($request->validate([
-            'nom' => ['required', 'string', Rule::unique('categories', 'nom')->ignore($categorie->id)]
+            'nom' => ['required', 'string', 'max:255', Rule::unique('categories', 'nom')->ignore($categorie->id)]
         ]));
 
         return response()->json($categorie, 200);
@@ -51,6 +51,6 @@ class CategorieController extends Controller
 
         $categorie->delete();
 
-        
+        return response()->noContent();
     }
 }

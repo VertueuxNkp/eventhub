@@ -12,7 +12,7 @@ class UpdateEventRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()->can('update', $this->route('event'));
     }
 
     /**
@@ -29,10 +29,10 @@ class UpdateEventRequest extends FormRequest
             'nom' => ['required', 'string'],
             'description' => ['required', 'string'],
             'lieu' => ['required', 'string'],
-            'debut_evenement' => ['required', 'date'],
-            'fin_evenement' => ['required', 'date'],
-            'debut_inscription' => ['required', 'date'],
-            'fin_inscription' => ['required', 'date'],
+            'debut_inscription' => ['required', 'date', 'after_or_equal:now'],
+            'fin_inscription' => ['required', 'date', 'after:debut_inscription'],
+            'debut_evenement' => ['required', 'date', 'after:fin_inscription'],
+            'fin_evenement' => ['required', 'date', 'after:debut_evenement'],
             'nombre_place' => ['required', 'integer', 'min:'.max(1, $inscrits)],
             'categorie_id' => ['required', 'integer', 'exists:categories,id']
         ];

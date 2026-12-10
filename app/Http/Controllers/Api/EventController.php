@@ -34,11 +34,11 @@ class EventController extends Controller
 
     public function update(UpdateEventRequest $request, Event $event) : JsonResponse {
         
-        Gate::authorize('update', $event);
-
         $event->update($request->validated());
 
-        return response()->json([], 200);
+        return response()->json([
+            'event' => new EventResource($event)
+        ], 200);
     }
 
     public function destroy(Event $event){
@@ -46,5 +46,7 @@ class EventController extends Controller
         Gate::authorize('update', $event);
 
         $event->delete();
+
+        return response()->noContent();
     }
 }
